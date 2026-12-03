@@ -44,7 +44,15 @@ is_admin=identity['role']=='admin'
 st.caption('Eğitici' if is_admin else 'Öğrenci oturumu')
 if st.button('Çıkış yap'):
  reset_session();st.rerun()
-mode=st.radio('Çalışma alanı',['Sentetik alıştırmalar','EKG fotoğrafı inceleme'],horizontal=True,key='workspace_mode')
+pilot = st.secrets.get('pilot_feedback', {})
+modes = ['Sentetik alıştırmalar', 'EKG fotoğrafı inceleme']
+if pilot.get('enabled') is True and identity['role'] in ('student', 'admin'):
+ modes.append('Pilot · Eğitici geri bildirimi')
+mode=st.radio('Çalışma alanı', modes, horizontal=True, key='workspace_mode')
+if mode == 'Pilot · Eğitici geri bildirimi':
+ from pilot_feedback import render_feedback
+ render_feedback(st, pilot, identity)
+ st.stop()
 if mode=='EKG fotoğrafı inceleme':
  if st.secrets.get('photo_ai',{}).get('enabled') is True:
   from student_photo_ai import render
